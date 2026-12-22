@@ -549,6 +549,19 @@ Authentication	Flask session + password hashing	Secure login
 PDF extraction	Existing extraction libraries	Document processing
 AI	Existing ChatGPT/Fusion model integration, if available	Reason analysis)
 
+
+(Layer	Technology	Purpose
+Home page and UI	React + TypeScript	Frontend
+Styling	Tailwind CSS	Professional design
+Charts	Recharts	Premium analytics
+Icons	Lucide React	Navigation and icons
+Backend	Python Flask	APIs and business logic
+Database	SQLite	Users, roles, submissions
+ORM	Flask-SQLAlchemy	Database operations
+Authentication	Flask session + password hashing	Secure login
+PDF extraction	Existing extraction libraries	Document processing
+AI	Existing ChatGPT/Fusion model integration, if available	Reason analysis)
+
 The final product must be a working, professional, role-based Premium Survey AI Validator.
 
 Do not fake functionality, bypass permissions, hardcode dashboard statistics, or claim production rating-engine integration.
