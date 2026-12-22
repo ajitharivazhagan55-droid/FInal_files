@@ -2710,3 +2710,11 @@ Implement persistent storage for all uploaded documents, extracted information, 
 16. Implement safe file naming, file type and size validation, access controls and backup considerations.
 
 Inspect the existing database and reuse existing models where possible. Add only the necessary schema changes. Test that saved documents and extracted results remain available after application restart.
+
+
+- Reviewer: Reviews the submission and makes a decision.
+- If rejected: The rejection reason and Reviewer comments are sent to the Analyst.
+- Analyst: Sees the rejected record under Rejected Submissions, including the reason and required corrections.
+- Reviewer: Does not need to review the same rejected item again in Pending Reviews. It moves to Rejected History for reference.
+- If corrections are requested: It goes to Analyst's My Corrections. Analyst fixes the issues and resubmits as a new revision.
+One important distinction: Rejected means the submission is declined. Request Correction means the Analyst can fix it and resubmit.
