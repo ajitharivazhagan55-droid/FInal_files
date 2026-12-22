@@ -567,3 +567,101 @@ The final product must be a working, professional, role-based Premium Survey AI 
 Do not fake functionality, bypass permissions, hardcode dashboard statistics, or claim production rating-engine integration.
 
 START BY INSPECTING THE EXISTING CODEBASE. DO NOT REWRITE THE PROJECT FROM SCRATCH.
+
+
+
+Manual business process
+1. Receive survey PDF
+   
+   Analyst receives a survey document from the insurance business team.
+2. Read document manually
+   
+   Analyst checks vehicle details, driver information, limits, deductible and discounts.
+3. Enter information into Excel
+   
+   Analyst manually maps document values into the required survey fields.
+4. Compare previous and current premiums
+   
+   Analyst checks previous-year and current-year premium differences.
+5. Identify errors
+   
+   Analyst manually searches for missing values, conflicting limits and incorrect mappings.
+6. Investigate premium changes
+   
+   Analyst checks why premiums increased or decreased.
+7. Prepare report and send for approval
+   
+   Analyst prepares findings and sends them to a reviewer.
+8. Reviewer verifies and approves
+   
+   Reviewer checks the information and makes the final decision.
+   --------
+   Analyst Workspace
+Analyst login
+Analyst Dashboard
+
+My Surveys · Upload · Exceptions · Analysis · Submissions
+1. Upload Survey
+   
+   Analyst uploads the previous-year and current-year survey documents, where comparison is required.
+   Analyst action
+2. Extraction Review
+   
+   System extracts fields. Analyst checks whether extracted values match the source document.
+   Analyst verifies
+3. Field Mapping
+   
+   Analyst verifies mappings such as deductible, vehicle type, limits, tier and discounts.
+   Analyst confirms
+4. Run Validation
+   
+   System automatically identifies missing fields, conflicts and invalid values.
+   System action
+5. Resolve Exceptions
+   
+   Analyst investigates issues, corrects mappings or source data where authorized, and reruns validation.
+   Analyst action
+6. Premium Comparison
+   
+   System compares available previous and current premiums and displays movements.
+   System action
+7. AI Reason Analysis
+   
+   System explains verified simulator factors and provides evidence references. Analyst reviews the explanation.
+   Analyst verifies
+8. Quality Assurance
+   
+   System checks calculation consistency, exceptions and evidence completeness.
+   System action
+9. Submit for Review
+   
+   Analyst submits the completed survey packet to the Reviewer.
+   Analyst action
+
+
+   Where does the Analyst work in the UI?
+Create these pages inside the Analyst dashboard:
+Page	Analyst's work
+My Dashboard	Track survey progress
+Upload Documents	Upload PDF/DOCX/XLSX
+Extraction Review	Verify extracted information
+Mapping Review	Confirm field mappings
+Validation	Run and inspect checks
+Exception Management	Investigate and resolve issues
+Premium Analysis	Compare premium movements
+AI Reason Analysis	Review explanations
+Quality Assurance	Check readiness
+My Submissions	Track Reviewer decisions
+
+
+Example: S06 conflicting limits
+1. Analyst uploads the survey.
+2. System finds two different limit statements.
+3. Exception appears: Conflicting limits — 100/300 vs 250/500.
+4. Analyst opens the source evidence.
+5. Analyst checks the original document.
+6. Analyst obtains clarification or corrected source information.
+7. Analyst updates the verified input through an authorized correction workflow.
+8. System reruns validation.
+9. If the conflict is resolved, Analyst can submit it for review.
+The Analyst must not simply choose one value to bypass the error.
