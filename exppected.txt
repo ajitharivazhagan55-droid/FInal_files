@@ -665,3 +665,142 @@ Example: S06 conflicting limits
 8. System reruns validation.
 9. If the conflict is resolved, Analyst can submit it for review.
 The Analyst must not simply choose one value to bypass the error.
+
+
+
+
+What happens after Analyst submits?
+- Reviewer receives the submission in Pending Reviews.
+- Reviewer verifies the survey and evidence.
+- Reviewer approves, rejects or requests corrections.
+- If corrections are requested, the submission returns to the Analyst.
+- Analyst makes corrections and resubmits.
+
+The Reviewer is the quality checker and decision-maker in your Premium Survey AI Validator.
+
+Analyst prepares the survey. Reviewer independently verifies whether the Analyst's work is correct and whether it is safe to approve.
+1. What does the Reviewer do?
+Imagine the Analyst has uploaded a 2027 insurance premium survey, completed validation and submitted it.
+
+Now the Reviewer receives that submission.
+Reviewer Workspace
+Reviewer login
+5
+Pending reviews
+
+
+3
+Blocking exceptions
+
+
+
+Reviewer navigation
+- Review Dashboard
+- Pending Submissions
+- Scenario Verification
+- Premium Analysis
+- Evidence Verification
+- Decision History
+
+2. Reviewer's step-by-step workflow
+1. Receive Analyst submission
+   
+   Reviewer sees:
+   - Analyst name
+   - Survey document
+   - Submission date
+   - Total scenarios
+   - Validation status
+   - Pending exceptions
+2. Verify extracted information
+   
+   Reviewer checks whether extracted values match the original PDF.
+   
+   Example: Is the deductible really $1,000 in the document?
+3. Verify field mappings
+   
+   Reviewer checks whether source fields are mapped correctly.
+   
+   Example:
+   - Source: Vehicle Type = SUV
+   - Standard field: vehicle_type
+   - Extracted value: SUV
+4. Check validation exceptions
+   
+   Reviewer checks:
+   - Missing deductible
+   - Conflicting coverage limits
+   - Incorrect tier
+   - Missing expected discount
+   Reviewer checks whether the Analyst actually resolved the issue with supporting evidence.
+5. Verify premium comparison
+   
+   Reviewer checks previous premium, current simulated premium, percentage movement and calculation breakdown.
+6. Verify AI explanation
+   
+   Reviewer checks whether the explanation is supported by actual extracted fields and calculation traces.
+   
+   AI output should not be accepted blindly.
+7. Make final decision
+   
+   Reviewer selects one of three actions.
+
+3. Three decisions available to Reviewer
+Approve
+Approved
+
+Use when required validations pass, evidence is verified and no blocking exceptions remain.Reject
+Rejected
+
+Use when the submission is fundamentally incorrect or cannot be accepted under the business rules. Reviewer must provide a reason.Request Correction
+Correction needed
+
+Use when the Analyst needs to fix a mapping, provide missing evidence or correct source information.
+4. Example using your six scenarios
+Suppose the Analyst submits all six scenarios.
+Scenario	Reviewer sees	Reviewer action
+S01	Clean baseline	Verify and accept
+S02	66.75% simulated movement	Check calculation and evidence
+S03	Missing discount warning	Verify and decide
+S04	Tier inconsistency	Request correction
+S05	Missing deductible	Request correction
+S06	Conflicting limits	Request clarification
+The Reviewer must not approve S04, S05 or S06 while their blocking issues remain unresolved.
+5. What happens when Reviewer requests correction?
+Analyst submits survey
+
+Reviewer finds missing deductible
+
+Correction requested
+
+Comment: Please verify the deductible from the source document.
+
+Analyst receives notification
+
+Analyst corrects and resubmits
+
+Reviewer checks again
+
+Final decision
+
+
+6. What should the Reviewer dashboard contain?
+ultrassure.com
+
+
+Build these pages:
+Page	Purpose
+Reviewer Dashboard	Overall pending work
+Pending Submissions	Analyst submissions waiting for review
+Submission Details	Complete survey information
+Scenario Verification	Check each scenario
+Premium Analysis	Verify premium movements
+Evidence Viewer	Inspect source document evidence
+Exception Review	Check unresolved issues
+Decision Panel	Approve / Reject / Request correction
+Review History	Previous decisions and comments
+7. What is the final business value?
+- Analyst prepares the survey.
+- System automates repetitive validation and analysis.
+- Reviewer independently checks the results.
+- Admin manages the application.
