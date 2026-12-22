@@ -918,3 +918,1768 @@ Your application should have two separate things:
 For example, if someone uploads a policy with an issue your 15 scenarios don't cover, the system should still identify it if a configured rule covers that issue. Otherwise, flag it for manual review rather than inventing a result.
 
 My recommendation: Build the Reviewer dashboard around a submission's actual findings, evidence and approval checklist—not around 15 fixed scenario buttons.
+
+
+
+revious year + Current year documents
+
+Automated comparison
+
+Premium and business-rule validation
+
+Analyst knows the findings and investigates
+
+Reviewer independently verifies
+Final decision
+
+
+
+1. What does the Analyst know?
+Suppose:
+- 2026 premium = $1,000
+- 2027 premium = $1,350
+- Increase = 35%
+The system compares both years and shows the Analyst:
+Comparison	Result
+Premium	Increased 35%
+Vehicle	Sedan → SUV
+Coverage	Standard → Higher
+Deductible	$500 → $1,000
+Discount	No change
+The Analyst can see exactly what changed.
+2. How does the Analyst know whether it is acceptable?
+The system must compare the current premium against the company's approved rating rules or rating-engine calculation.
+
+For example:
+Premium validation
+Check	Result
+Previous/current comparison	+35%
+Rating plan calculation	$1,350
+Actual premium	$1,350
+Calculation difference	$0
+Calculation matched
+Analyst conclusion: Premium increase is supported by the configured rating plan. Submit for independent review.
+If the rating plan is unavailable, the Analyst must mark it as requiring manual verification, not declare it acceptable.
+3. What does the Reviewer do?
+The Reviewer checks the Analyst's conclusion and evidence independently.
+- Is the comparison correct?
+- Is the rating calculation correct?
+- Is the evidence genuine?
+- Are blocking issues resolved?
+Then the Reviewer approves, rejects or requests correction.
+4. Final architecture for your project
+Previous year + Current year documents
+
+Automated comparison
+
+Premium and business-rule validation
+
+Analyst knows the findings and investigates
+
+Reviewer independently verifies
+Final decision
+One important point: Previous-year comparison tells the Analyst what changed. Approved rating rules tell the Analyst whether the premium calculation is supported.
+
+That distinction is essential to make your project a real insurance validation solution rather than just a document comparison tool.
+give the all the rules i will implemented thiere
+For your Premium Survey AI Validator, I recommend implementing a centralized Insurance Business Rule Engine.
+
+These rules will determine:
+- Whether uploaded documents contain complete and consistent information.
+- What changed between previous year and current year.
+- Whether a premium increase or decrease is supported.
+- Which issues need Analyst investigation.
+- Whether the submission is ready for Reviewer approval.
+One important distinction: Previous-year comparison identifies changes; the approved rating plan determines whether the premium calculation is correct.
+1. Complete rule catalogue
+I recommend starting with these 25 rules, organized into six categories.
+Category A – Document validation rules
+These rules check uploaded PDF, DOCX and XLSX documents.
+Rule ID	Rule name	What it checks	Result
+DOC01	Document missing	Required survey document not uploaded	Blocking
+DOC02	Unsupported format	File is not PDF, DOCX or XLSX	Blocking
+DOC03	Empty document	Document contains no usable information	Blocking
+DOC04	Duplicate document	Same document uploaded multiple times	Warning
+DOC05	Document year mismatch	Document says 2026 but uploaded as 2027	Blocking
+Category B – Field validation rules
+These rules validate extracted policy information.
+Rule ID	Rule name	What it checks	Result
+VR01	Required field validation	Missing deductible or other required fields	Blocking
+VR02	Ambiguous coverage limits	Multiple possible coverage values	Blocking
+VR03	Tier consistency	Risk tier does not match approved criteria	Blocking
+VR04	Missing discount	Eligible discount appears to be missing	Warning
+VR05	Invalid field value	Invalid or unsupported field value	Blocking
+VR06	Conflicting instructions	Different documents contain contradictory information	Blocking
+VR07	Vehicle year validation	Vehicle year outside configured permitted bounds	Blocking
+VR08	Driver information validation	Required driver information missing or invalid	Blocking
+VR09	Vehicle information validation	Required vehicle details missing or inconsistent	Blocking
+VR10	Policy information validation	Policy number or effective dates invalid	Blocking
+Category C – Previous-year vs current-year comparison rules
+These are particularly important for your project.
+Rule ID	Rule name	What it checks	Result
+CMP01	Premium comparison	Previous and current premium difference	Informational
+CMP02	Driver change detection	Driver added, removed or changed	Warning
+CMP03	Vehicle change detection	Vehicle type, year or model changed	Warning
+CMP04	Coverage change detection	Coverage limits increased or decreased	Warning
+CMP05	Deductible change detection	Deductible increased or decreased	Warning
+CMP06	Discount change detection	Discount added or removed	Warning
+CMP07	Missing historical information	Previous-year field unavailable	Warning
+CMP08	Policy matching validation	Cannot confidently match the same policy across years	Blocking
+Example:
+Comparison result – POL-1007
+Field	2026	2027
+Vehicle	Sedan	SUV
+Coverage	Standard	Higher
+Deductible	$500	$1,000
+Premium	$1,000	$1,350
+Changes detected
+The system identifies these changes and asks the Analyst to investigate their impact.
+Category D – Premium validation rules
+These rules help determine whether the new premium is supported.
+Rule ID	Rule name	What it checks	Result
+PR01	Premium increase threshold	Increase exceeds configured threshold	Warning
+PR02	Premium decrease threshold	Unexpected decrease exceeds configured threshold	Warning
+PR03	Rating factor validation	Factors match the approved rating plan	Blocking if mismatch
+PR04	Premium calculation validation	Expected premium versus actual premium	Blocking if mismatch
+PR05	Unexplained premium change	Premium movement cannot be explained by available rating evidence	Manual review
+PR06	Rating plan version validation	Correct approved rating plan and effective date used	Blocking
+PR07	Rating input completeness	Required rating inputs are available	Blocking
+Example: PR01
+
+If the configured premium movement threshold is 15%:
+- Increase of 5%: No threshold alert.
+- Increase of 20%: Alert.
+- Increase of 35%: Alert.
+But remember: a 35% increase can still be correct. PR01 only flags it for investigation.
+
+Example: PR04
+
+Suppose:
+- Expected premium = $1,350
+- Actual premium = $1,350
+Result: Calculation matched.
+
+If expected premium is $1,350 but actual premium is $1,500, the system flags the difference.
+
+Do not claim that the premium is acceptable unless the calculation uses an authorized rating plan.
+Category E – Evidence and explanation rules
+Rule ID	Rule name	What it checks	Result
+EV01	Evidence reference validation	Every important extracted value has a source reference	Blocking
+EV02	Explanation grounding	Analyst's explanation is supported by evidence	Warning
+EV03	Source document verification	Reviewer can access the original uploaded document	Blocking
+EV04	Missing justification	Premium change requires explanation but none is supplied	Blocking
+EV05	Source conflict verification	Conflicting values have not been silently resolved	Blocking
+Category F – Approval workflow rules
+Rule ID	Rule name	What it checks	Result
+AP01	Analyst submission completeness	Required fields and checks completed	Blocking
+AP02	Maker-checker separation	Analyst and Reviewer are different users	Blocking
+AP03	Blocking exception check	No unresolved blocking issues before approval	Blocking
+AP04	Reviewer decision requirement	Reviewer must provide a decision	Blocking
+AP05	Rejected submission protection	Rejected submission cannot be silently overwritten	Blocking
+AP06	Audit history	Submission and decision changes recorded	Blocking
+2. How these rules work together
+This is the complete application workflow.
+Analyst uploads 2026 and 2027 documents
+Document validation
+
+DOC01–DOC05
+Field validation
+
+VR01–VR10
+Year-over-year comparison
+
+CMP01–CMP08
+Premium validation
+
+PR01–PR07
+Evidence and explanation verification
+
+EV01–EV05
+Analyst investigates and submits
+Reviewer independently verifies and decides
+
+AP01–AP06
+Approved
+Correction
+Rejected
+3. Who manages these rules?
+Create a dedicated Admin section called Rule Management.
+Admin → Rule Management
+Total configured rules
+
+40
+Document rules
+
+5
+Field validation rules
+
+10
+Comparison rules
+
+8
+Premium rules
+
+7
+Evidence rules
+
+5
+Approval rules
+
+6
+Rule configuration should contain:
+- Rule ID and name
+- Description
+- Severity
+- Conditions and thresholds
+- Effective date
+- Rule version
+- Active/inactive status
+- Test results
+- Published by and approval history
+The insurance Business / Compliance / Actuarial team defines the approved business logic. An authorized Rule Administrator configures and publishes it. Do not let an ordinary Admin invent or change approved pricing factors without authorization.
+4. What should Analyst and Reviewer see?
+Rule outcome	Analyst	Reviewer
+Passed	See passed result	Verify
+Warning	Investigate	Review justification
+Blocking	Correct before submission	Cannot approve unresolved issue
+Manual review	Provide evidence	Make independent assessment
+A rule result should show its reason, source evidence, affected field and recommended next action.
+5. How should you implement this in your hackathon?
+My recommendation is to implement in this order:
+Phase 1 – Must have
+1. DOC01–DOC05
+2. VR01–VR10
+3. CMP01–CMP08
+4. PR01, PR03, PR04, PR05 and PR07
+5. EV01–EV05
+6. AP01–AP06
+Phase 2 – Advanced
+- Rule versioning and publishing.
+- Rule testing workspace.
+- More sophisticated rating calculations.
+- Historical trend analysis.
+- Automated explanation generation with source grounding.
+6. Important implementation conditions
+- Do not hardcode customer, driver, vehicle or premium details.
+- Extract them from uploaded documents.
+- Keep rules configurable.
+- Keep the 15 scenarios as test cases, not as the only possible inputs.
+- A single policy can trigger multiple rules.
+- Missing historical information must be marked unavailable, not assumed unchanged.
+- Preserve original documents and previous submission versions.
+- Do not allow AI to independently decide that a premium is acceptable.
+- The current demo's synthetic rating calculator must be clearly labelled as simulated.
+One more important point: These 40 rules are a proposed hackathon rule catalogue, not a list of officially mandated insurance or DOI regulations. Actual production rules must come from the insurer's approved business requirements and rating documentation.
+
+You can use this as the implementation baseline for your Admin Rule Management, Analyst Validation and Reviewer Approval modules.
+
+Yes. Insurance validation rules can depend on location (state/country), because insurance regulations, approved rating plans and coverage requirements may differ by jurisdiction.
+
+For your Premium Survey AI Validator, you should include location-based validation.
+1. Example: Location-based rules
+Suppose the insurance company operates in three US states.
+Rule area	State A	State B	State C
+Required coverage	Plan A	Plan B	Plan C
+Minimum limits	Configured A	Configured B	Configured C
+Rating factors	Plan A	Plan B	Plan C
+Discounts	Applicable rules	Applicable rules	Applicable rules
+Effective dates	State-specific	State-specific	State-specific
+These are illustrative differences, not actual state regulations.
+2. Rules you should add
+Rule ID	Rule name	Purpose
+LOC01	State identification	Identify policy state
+LOC02	State-specific coverage	Validate required coverage
+LOC03	State-specific limits	Check permitted coverage limits
+LOC04	State-specific rating plan	Apply correct rating plan
+LOC05	State-specific discounts	Validate eligible discounts
+LOC06	Effective date validation	Check rules applicable on policy date
+LOC07	Jurisdiction mismatch	Identify inconsistent state information
+LOC08	Regulatory requirement	Check configured jurisdiction-specific requirements
+3. How it works in your application
+Upload previous-year and current-year documents
+
+Extract policy location
+
+State / ZIP code / jurisdiction
+
+Identify applicable rule configuration
+
+Run location-specific validation
+
+Compare premium and coverage
+
+Analyst → Reviewer
+4. What should Admin configure?
+Add these fields to Rule Management:
+- Country
+- State / jurisdiction
+- Product type (Auto, Home, etc.)
+- Rule ID
+- Rule conditions
+- Effective from / effective to
+- Rating plan version
+- Severity
+- Published status
+Important: Do not assume that all states follow the same rules. If the jurisdiction or applicable approved rule is unavailable, flag it for manual review instead of applying another state's rules.
+5. My recommendation
+For your first hackathon demo:
+- Country: United States
+- Product: Private Passenger Auto
+- State: Use one clearly identified synthetic demo state initially.
+- Scenarios: S01–S15
+- Rules: Common validation rules + location-specific configuration.
+Later, demonstrate multiple states with separately configured test rules.
+
+This makes your application more scalable: one validation engine, multiple products, multiple jurisdictions and configurable rules.
+
+1. Admin → Rule Management
+Create a page with these sections:
+Rule Management
+Admin
+Jurisdiction
+
+Texas, TX
+Insurance product
+
+Private Passenger Auto
+Rule configuration
+Field	Example
+Rule ID	PR01
+Rule name	Premium increase threshold
+Country	USA
+State	Texas
+Product	Auto
+Threshold	15%
+Severity	Warning
+Effective from	01-Jan-2027
+Status	Active
+2. How Admin adds a rule
+For example, configure a premium increase alert.
+Create new rule
+Rule IDPR01
+Rule namePremium Increase Threshold
+JurisdictionTexas (TX)
+Threshold15%
+Illustrative demo setting
+SeverityWarning
+Rule conditionIf current premium increases more than 15% compared with previous year, create a premium review alert.
+Example configuration
+3. How the system applies the rules
+Analyst uploads documents
+
+System extracts policy state
+
+Identifies Texas jurisdiction
+
+Loads applicable published rules
+
+Runs validation
+
+Displays findings to Analyst
+
+Reviewer independently verifies
+4. Where do the actual rules come from?
+This is very important:
+Rule source	Responsibility
+Texas Department of Insurance requirements	Regulatory requirements
+Insurance company's Compliance team	Interprets applicable requirements
+Business / Actuarial team	Defines approved business and rating logic
+Admin / Rule Administrator	Configures and publishes approved rules
+Validation engine	Executes rules
+Do not invent Texas regulatory requirements or treat your 15% threshold as a legal requirement. It is only a demo alert until the insurer approves a threshold.
+5. My final recommendation
+Build these Admin modules:
+1. Jurisdiction Management
+2. Insurance Product Management
+3. Rule Management
+4. Rating Plan Configuration
+5. Rule Testing (test against S01–S15)
+6. Rule Version History
+7. Publish Rules
+One architecture decision: Store rules in your SQLite database as configurable records, rather than writing every rule directly into Python if/else statements.
+
+That way, adding California or Florida later will not require rewriting your validation engine.
+
+1. Rules to configure in Admin → Rule Management
+I recommend these 20 rules for your first implementation.
+A. Policy and document rules
+Rule ID	Rule name	Validation
+DOC01	Missing document	Required survey document must be uploaded
+DOC02	Invalid document format	Only supported formats accepted
+DOC03	Document year mismatch	Uploaded year must match document year
+DOC04	Duplicate document	Detect duplicate uploads
+POL01	Policy number validation	Policy number must be available
+POL02	Policy effective date	Start and expiry dates must be valid
+POL03	Policyholder validation	Required policyholder details must exist
+B. Driver validation rules
+Rule ID	Rule name	Validation
+DRV01	Driver information missing	Required driver information available
+DRV02	Driver age validation	Age within configured permitted range
+DRV03	Driving experience	Experience information valid
+DRV04	Driver mismatch	Compare previous and current driver details
+DRV05	Driver status	Validate active/removed driver information
+C. Vehicle validation rules
+Rule ID	Rule name	Validation
+VEH01	Vehicle information missing	Required vehicle details exist
+VEH02	Vehicle year validation	Year within configured permitted bounds
+VEH03	Vehicle identification	VIN format and consistency
+VEH04	Vehicle change detection	Identify vehicle changes between years
+VEH05	Vehicle type validation	Vehicle type matches configured product eligibility
+D. Coverage and discount rules
+Rule ID	Rule name	Validation
+COV01	Coverage information missing	Required coverage information exists
+COV02	Coverage limit validation	Limits match configured permitted options
+COV03	Coverage mismatch	Compare previous and current coverage
+COV04	Deductible validation	Deductible is valid and available
+COV05	Discount eligibility	Verify discount against configured criteria
+COV06	Missing discount	Identify potentially missing eligible discounts
+E. Data consistency rules
+Rule ID	Rule name	Validation
+DQ01	Conflicting documents	Detect different values across documents
+DQ02	Duplicate policy	Detect duplicate policy records
+DQ03	Missing historical data	Identify unavailable previous-year information
+DQ04	Invalid data mapping	Source field does not map correctly
+DQ05	Unsupported value	Extracted value not in approved reference list
+These are proposed demo rules, not confirmed Texas legal requirements. Configure exact permitted values and thresholds only from approved business documentation.
+2. How should each rule behave?
+Example: Driver age validation.
+Rule: DRV02 – Driver Age Validation
+
+Illustrative demo condition
+- Required driver age must be available.
+- Age must be within the configured range.
+- Invalid or missing age should trigger an exception.
+Example result
+Extracted field	Value
+Driver age	Missing
+Rule result	Failed
+Severity	Blocking
+Next action	Analyst verifies source document
+3. Rule severity configuration
+Use three different severity levels:
+Severity	Meaning	Workflow
+Blocking	Cannot proceed until resolved	Analyst correction required
+Warning	Needs investigation	Analyst justification
+Informational	Change detected, no error established	Reviewer can inspect
+A detected change is not automatically an error. For example, a vehicle change is informational or a warning until its validity is checked.
+4. Admin Rule Management screen
+Your Admin should have these columns:
+Rule ID	Rule name	Severity	Jurisdiction	Status
+DRV01	Driver information	Blocking	Texas	Active
+VEH04	Vehicle change	Warning	Texas	Active
+COV02	Coverage limits	Blocking	Texas	Active
+DQ01	Conflicting documents	Blocking	Texas	Active
+Also include:
+- Create rule
+- Edit draft
+- Test rule
+- Publish rule
+- Version history
+- Effective dates
+Published rules should be versioned so that previous validation results remain reproducible.
+5. Recommended complete architecture
+Admin
+
+Configures approved rules and rating plans.
+
+Rule Engine
+
+Executes document, policy, driver, vehicle, coverage, discount and data-quality checks.
+
+Analyst
+
+Investigates exceptions, verifies evidence and submits.
+
+Reviewer
+
+Independently verifies results and makes the final decision.
+My recommendation: Implement the document, policy, driver, vehicle, coverage and data-quality rules first. Keep premium rules as a separate module. This separation will make your application much easier to maintain and demonstrate.
+
+ou should save the rules in the database (SQLite), not directly inside the Python code or frontend.
+
+For your Premium Survey AI Validator, use this architecture:
+Admin → Rule Management UI
+Flask Backend
+
+Create, update, test and publish rules
+
+SQLite Database
+
+validation_rules table
+
+Rule Engine
+
+Reads active published rules and validates uploaded surveys
+
+
+1. What should we save?
+Create a validation_rules table with fields like these:
+Column	Example
+rule_id	VR01
+rule_name	Required Field Validation
+description	Deductible must be present
+jurisdiction	Texas
+product	Private Passenger Auto
+severity	BLOCKING
+condition	deductible is missing
+status	ACTIVE
+version	1
+effective_from	2027-01-01
+These are example configuration values for your demo, not official Texas regulations.
+2. Where do your existing rules go?
+Save your existing rules in this table:
+- VR01 – Required Field Validation
+- VR02 – Ambiguous Limits
+- VR03 – Tier Consistency
+- VR04 – Missing Discount
+- VR06 – Conflicting Instructions
+- VR07 – Vehicle Year Validation
+- AN01 – Premium Movement Analysis
+3. How does the application use them?
+1. Admin creates or configures a rule.
+2. Admin tests it against scenarios S01–S06.
+3. Admin publishes the rule.
+4. Analyst uploads a survey.
+5. Backend loads the active rules from SQLite.
+6. Rule engine executes them.
+7. Results are saved in a separate validation_results table.
+8. Reviewer verifies the results.
+Important: Save the rule version used for every validation run. If an Admin changes a rule later, old survey results must retain their original rule version.
+4. My recommendation
+Keep three separate database tables:
+- validation_rules – rule definitions and versions.
+- validation_results – pass/fail/warning results for each survey.
+- rule_audit_logs – who created, changed, tested or published a rule and when.
+This gives you a proper, configurable rule-management system instead of hardcoding every rule in Python.
+
+Next step: Build the Admin Rule Management page and connect it to SQLite.
+
+
+1. What happens after validation?
+Analyst uploads survey documents
+
+Validation completed
+Validation successful
+
+Analyst reviews results and submits for review
+
+Reviewer independently verifies
+
+Approved / Rejected / Correction Requested
+
+
+2. What should each role see?
+Analyst Dashboard
+
+- Total uploaded surveys
+- Validation successful / failed
+- Blocking issues and warnings
+- Premium comparison
+- Pending reviewer decisions
+- Approved and rejected submissions
+  Reviewer Dashboard
+- Pending reviews
+- Validation results submitted by Analysts
+- Blocking issues and warnings
+- Evidence and document viewer
+- Approve / Reject / Request Correction
+- Review history
+  Admin Dashboard
+- Total users
+- Total survey packets
+- Processing and validation statistics
+- Approved / Rejected records
+- Rule Management
+- User Management
+- Audit Trail
+
+3. Should everyone see the validation results?
+Information	Analyst	Reviewer	Admin
+Own survey details	Yes	Assigned submissions	View all
+Validation results	Yes	Yes	View all
+Uploaded documents	Yes	Yes	Authorized view
+Approve / Reject	No	Yes	No
+Manage rules	No	No	Yes
+Manage users	No	No	Yes
+Audit history	Own activity	Review activity	All activity
+4. Important design decision
+Validation Successful does not mean Business Approval.
+
+For example:
+- Validation successful → all automated checks passed.
+- Pending Review → waiting for Reviewer.
+- Approved → Reviewer has accepted the submission.
+- Rejected → Reviewer has rejected it.
+- Correction Requested → Analyst must fix the identified issue.
+Even if validation passes, the Reviewer must independently verify the evidence before approval.
+
+My recommendation: Give all three roles separate dashboards, but allow authorized users to view shared survey status and results according to their permissions. This is the professional maker-checker workflow for your demo
+
+
+Role	Pages
+Admin	Dashboard, Users, All Surveys, Audit Trail
+Analyst	Dashboard, Upload, Extraction, Validation, Comparison, Submit for Review
+Reviewer	Dashboard, Pending Reviews, Evidence Review, Approve/Reject, Review History
+
+# Premium Survey AI Validator – Complete Application Enhancement & Implementation Specification
+
+## 1. Project objective
+
+Enhance my existing **Premium Survey AI Validator** into a professional, enterprise-style insurance survey validation and review application.
+
+The application must support:
+
+- Previous-year and current-year survey document uploads.
+- Automated document extraction.
+- Field mapping and data-quality validation.
+- Configurable business validation rules.
+- Year-over-year policy and premium comparison.
+- Evidence-based analysis.
+- Analyst investigation and submission.
+- Independent Reviewer verification.
+- Approve, Reject and Request Correction workflows.
+- Admin user management and application monitoring.
+- Audit history and final validation reports.
+
+This is a hackathon prototype using synthetic Miranova Insurance data. Clearly distinguish simulated functionality from real insurance integrations.
+
+## 2. Mandatory first step – Inspect the existing project
+
+Before changing any code:
+
+1. Inspect the complete repository structure.
+2. Identify existing frontend routes, components and styling.
+3. Inspect Flask APIs, services, models and database schema.
+4. Inspect document extraction and validation logic.
+5. Inspect premium simulator implementation.
+6. Inspect existing tests and test data.
+7. Identify existing functionality that can be reused.
+8. Identify missing functionality.
+9. Prepare a phased implementation plan.
+
+Existing technology:
+
+- Frontend: React 18, TypeScript, Vite.
+- Backend: Python, Flask, Flask-SQLAlchemy.
+- Database: SQLite.
+- Supported documents: PDF, DOCX, XLSX.
+
+Preserve all working functionality. Do not replace existing code unnecessarily.
+
+## 3. Application architecture
+
+Create the following application structure:
+
+Public Website
+- Home Page
+- Login Page
+
+Authenticated Application
+- Admin Workspace
+- Analyst Workspace
+- Reviewer Workspace
+
+After successful login, redirect users according to their authenticated backend role.
+
+Do not allow users to choose their own role during login.
+
+Use secure password hashing, authenticated sessions, logout, session expiry and backend authorization.
+
+## 4. Role 1 – Admin Workspace
+
+Admin manages the platform, users, permissions and workflow monitoring.
+
+### Admin Dashboard
+
+Display:
+
+- Total users.
+- Total survey packets.
+- Pending reviews.
+- Active reviewers.
+- Approved submissions.
+- Rejected submissions.
+- Correction-requested submissions.
+- Processing failures.
+- Recent application activity.
+
+All dashboard figures must come from actual database records.
+
+Do not use hardcoded dashboard metrics.
+
+### Admin pages
+
+1. Dashboard
+2. User Management
+3. Role and Permission Management
+4. All Survey Records
+5. Rule Management
+6. Processing Monitoring
+7. Approved Records
+8. Rejected and Correction Records
+9. Audit Trail
+
+### User Management
+
+Admin must be able to:
+
+- Create Analyst accounts.
+- Create Reviewer accounts.
+- Edit user details.
+- Activate or deactivate accounts.
+- Initiate secure password resets.
+- View user activity.
+
+Do not expose passwords or password hashes.
+
+### Role and Permission Management
+
+Roles:
+
+- ADMIN
+- ANALYST
+- REVIEWER
+
+Enforce permissions in Flask APIs, not only in React.
+
+An Analyst must never approve their own submission.
+
+A Reviewer must not approve a submission with unresolved blocking issues.
+
+Admin should have read-only visibility into business records by default. Admin must not silently modify Analyst data or Reviewer decisions.
+
+### Workflow Monitoring
+
+Admin can monitor:
+
+- All survey packets.
+- Document processing status.
+- Extraction status.
+- Validation status.
+- Pending submissions.
+- Approved submissions.
+- Rejected submissions.
+- Correction requests.
+- Failed processing jobs.
+
+### Audit Trail
+
+Display:
+
+- User.
+- Action.
+- Survey reference.
+- Timestamp.
+- Previous value where applicable.
+- New value where applicable.
+- Relevant record reference.
+
+Record document uploads, mapping changes, validation runs, submissions, reviewer decisions, corrections and rule changes.
+
+### Processing Monitoring
+
+Show:
+
+- Document processing status.
+- Failed jobs.
+- Extraction failures.
+- Application health.
+- Database connectivity.
+- Recent application errors.
+
+Do not display stack traces, environment variables, passwords, API keys or internal server details to ordinary users.
+
+## 5. Rule Management and validation engine
+
+Implement an Admin Rule Management module.
+
+Rules must be stored in SQLite, not duplicated as hardcoded frontend data.
+
+The backend must execute rules through a centralized deterministic validation engine.
+
+### Rule Management page
+
+Show:
+
+- Rule ID.
+- Rule name.
+- Description.
+- Category.
+- Country.
+- State or jurisdiction.
+- Insurance product.
+- Rule condition.
+- Configurable threshold or permitted values.
+- Severity.
+- Active status.
+- Version.
+- Effective dates.
+- Last modified by.
+- Publication status.
+
+Admin should be able to view, configure authorized parameters, test and publish rules.
+
+Published versions must be preserved. Every validation run must record the exact rule versions used.
+
+Do not silently change historical validation results when rules are updated.
+
+### Existing synthetic rules
+
+Preserve these existing implemented rules:
+
+| Rule ID | Rule | Severity |
+|---|---|---|
+| VR01 | Required Field Validation | Blocking |
+| VR02 | Ambiguous Limits | Blocking |
+| VR03 | Tier Consistency | Blocking |
+| VR04 | Missing Discount | Warning |
+| VR06 | Conflicting Instructions | Blocking |
+| VR07 | Vehicle Year Validation | Blocking |
+| AN01 | Premium Movement Analysis | Warning |
+
+Preserve their existing conditions and behavior. Inspect the current code for exact thresholds and permitted values.
+
+Scenario mapping:
+
+- S01: Clean baseline.
+- S02: AN01.
+- S03: VR04.
+- S04: VR03.
+- S05: VR01.
+- S06: VR02 and VR06.
+
+### Additional proposed rule categories
+
+Extend the rule catalogue in a controlled way. Do not activate rules that lack an approved condition or required reference data.
+
+**A. Document rules**
+
+- DOC01 – Missing Document.
+- DOC02 – Unsupported Document Format.
+- DOC03 – Empty or Unreadable Document.
+- DOC04 – Duplicate Document.
+- DOC05 – Document Year Mismatch.
+
+**B. Policy rules**
+
+- POL01 – Policy Number Validation.
+- POL02 – Policy Effective Date Validation.
+- POL03 – Required Policyholder Information.
+
+**C. Driver rules**
+
+- DRV01 – Missing Driver Information.
+- DRV02 – Driver Age Validation.
+- DRV03 – Driving Experience Validation.
+- DRV04 – Previous-Year Driver Mismatch.
+- DRV05 – Driver Status Change.
+
+**D. Vehicle rules**
+
+- VEH01 – Missing Vehicle Information.
+- VEH02 – Vehicle Year Validation.
+- VEH03 – Vehicle Identification Validation.
+- VEH04 – Vehicle Change Detection.
+- VEH05 – Vehicle Type Validation.
+
+**E. Coverage and discount rules**
+
+- COV01 – Missing Coverage Information.
+- COV02 – Coverage Limit Validation.
+- COV03 – Coverage Change Detection.
+- COV04 – Deductible Validation.
+- COV05 – Discount Eligibility.
+- COV06 – Missing Discount Detection.
+
+**F. Data quality rules**
+
+- DQ01 – Conflicting Documents.
+- DQ02 – Duplicate Policy Detection.
+- DQ03 – Missing Historical Information.
+- DQ04 – Invalid Field Mapping.
+- DQ05 – Unsupported Field Value.
+
+**G. Year-over-year comparison rules**
+
+- CMP01 – Premium Comparison.
+- CMP02 – Driver Change Detection.
+- CMP03 – Vehicle Change Detection.
+- CMP04 – Coverage Change Detection.
+- CMP05 – Deductible Change Detection.
+- CMP06 – Discount Change Detection.
+- CMP07 – Missing Historical Information.
+- CMP08 – Policy Matching Validation.
+
+**H. Premium validation rules**
+
+Keep premium validation separate from general business validation.
+
+- PR01 – Premium Increase Threshold.
+- PR02 – Premium Decrease Threshold.
+- PR03 – Rating Factor Validation.
+- PR04 – Premium Calculation Validation.
+- PR05 – Unexplained Premium Change.
+- PR06 – Rating Plan Version Validation.
+- PR07 – Rating Input Completeness.
+
+**I. Evidence rules**
+
+- EV01 – Evidence Reference Validation.
+- EV02 – Explanation Grounding.
+- EV03 – Source Document Availability.
+- EV04 – Missing Justification.
+- EV05 – Source Conflict Verification.
+
+**J. Approval workflow rules**
+
+- AP01 – Submission Completeness.
+- AP02 – Maker-Checker Separation.
+- AP03 – Unresolved Blocking Issue Check.
+- AP04 – Reviewer Decision Requirement.
+- AP05 – Rejected Submission Protection.
+- AP06 – Audit History Requirement.
+
+**K. Jurisdiction rules**
+
+- LOC01 – State Identification.
+- LOC02 – State-Specific Coverage Configuration.
+- LOC03 – State-Specific Coverage Limits.
+- LOC04 – Rating Plan Jurisdiction Validation.
+- LOC05 – Discount Configuration Validation.
+- LOC06 – Effective Date Validation.
+- LOC07 – Jurisdiction Mismatch.
+- LOC08 – Configured Regulatory Requirement Validation.
+
+### Important rule implementation conditions
+
+1. Existing rules must continue to work.
+2. Additional rules must have defined conditions before activation.
+3. Do not invent legal requirements, pricing factors or permitted thresholds.
+4. Use approved configuration values where available.
+5. If a required configuration is missing, show Manual Verification Required.
+6. A vehicle or driver change is not automatically an error.
+7. A premium movement threshold is an anomaly alert, not proof that a premium is incorrect.
+8. Do not disable blocking controls merely to bypass a failed survey.
+9. Rules must support multiple findings for one policy.
+10. Preserve historical rule versions.
+
+Use these severity levels:
+
+- BLOCKING: Cannot proceed to approval until resolved.
+- WARNING: Requires Analyst investigation and Reviewer verification.
+- INFORMATIONAL: Reports a change without asserting that it is an error.
+- MANUAL_REVIEW: Required evidence or approved configuration is unavailable.
+
+### Recommended database tables
+
+Extend the existing database after inspecting its schema.
+
+Use appropriate equivalents of:
+
+- validation_rules
+- rule_versions
+- validation_results
+- rule_execution_results
+- rule_change_audit
+
+Avoid creating duplicate tables if equivalent models already exist.
+
+## 6. Role 2 – Analyst Workspace
+
+The Analyst is responsible for preparing and investigating survey submissions.
+
+### Analyst pages
+
+1. Dashboard
+2. Upload Documents
+3. Survey Workspace
+4. Extraction Review
+5. Field Mapping Review
+6. Validation Results
+7. Premium Analysis
+8. Exception Management
+9. QA and Submit for Review
+10. My Submissions
+11. My Corrections
+
+### Analyst Dashboard
+
+Display:
+
+- Total uploaded surveys.
+- Draft surveys.
+- Processing surveys.
+- Validation successful.
+- Validation failed.
+- Blocking issues.
+- Warnings.
+- Pending reviews.
+- Correction requests.
+- Approved records.
+- Rejected records.
+
+Include recent activity and survey status summaries.
+
+### Previous-Year and Current-Year Upload
+
+Create two separate upload sections.
+
+**Previous Year Survey Documents**
+
+**Current Year Survey Documents**
+
+Support:
+
+- PDF.
+- DOCX.
+- XLSX.
+
+Allow multiple supporting documents per year.
+
+Store:
+
+- Survey packet reference.
+- Document year.
+- Document type.
+- Original filename.
+- Upload timestamp.
+- Uploaded by.
+- Processing status.
+- File storage reference.
+
+Keep original documents unchanged.
+
+Do not assume that filenames establish policy matching.
+
+Use verified policy or scenario identifiers to match previous-year and current-year records.
+
+If a record cannot be confidently matched, flag it for manual review.
+
+Do not mix seeded historical data with uploaded historical documents. Clearly label their data source.
+
+### Extraction Review
+
+Show extracted fields such as:
+
+- Policy number.
+- Policy effective date.
+- Policyholder details, when available.
+- Driver details.
+- Vehicle details.
+- Vehicle year.
+- Vehicle type.
+- Deductible.
+- Coverage limits.
+- Tier.
+- Discounts.
+- Premium.
+
+Display source evidence references.
+
+Analysts must verify extracted information against the original documents.
+
+Do not fabricate missing values or confidence scores.
+
+### Field Mapping Review
+
+Provide a clear mapping interface:
+
+Source Field → Standard Field → Extracted Value → Verification Status.
+
+Allow the Analyst to confirm or correct mappings using original source evidence.
+
+Record mapping changes in audit history.
+
+### Validation Results
+
+Show:
+
+- Rule ID.
+- Rule name.
+- Affected field.
+- Result.
+- Severity.
+- Explanation.
+- Evidence reference.
+- Recommended next action.
+
+Allow the Analyst to inspect passed, warning and blocking rules.
+
+### Exception Management
+
+Group issues into:
+
+- Blocking issues.
+- Warnings.
+- Informational changes.
+- Manual verification items.
+
+Allow the Analyst to record investigation notes and attach supporting evidence where supported.
+
+Do not silently resolve conflicts.
+
+### QA and Submit for Review
+
+Before submission, verify:
+
+- Required documents are uploaded.
+- Extraction has been reviewed.
+- Mappings are confirmed.
+- Validation has completed.
+- Blocking issues are resolved.
+- Warnings have appropriate explanations.
+- Premium comparison has been reviewed.
+- Evidence references are available.
+- Analyst has completed the submission checklist.
+
+The backend must reject incomplete submissions.
+
+### My Submissions and My Corrections
+
+Show the Analyst's own:
+
+- Drafts.
+- Pending submissions.
+- Resubmitted records.
+- Approved submissions.
+- Rejected submissions.
+- Correction-requested submissions.
+
+The Analyst must not access other Analysts' private drafts.
+
+## 7. Role 3 – Reviewer Workspace
+
+The Reviewer independently checks Analyst submissions.
+
+Reviewer must not normally edit the Analyst's original business data.
+
+### Reviewer pages
+
+1. Reviewer Dashboard
+2. Pending Reviews
+3. Submission Details
+4. Extraction and Mapping Verification
+5. Validation and Exception Review
+6. Premium Analysis Review
+7. Evidence Viewer
+8. Decision and Review History
+
+### Reviewer Dashboard
+
+Display:
+
+- Pending reviews.
+- Approved submissions.
+- Rejected submissions.
+- Correction requests.
+- Recent decisions.
+- Assigned review workload.
+
+### Pending Reviews
+
+Show:
+
+- Survey reference.
+- Product.
+- Jurisdiction.
+- Previous and current year.
+- Submitted by.
+- Submitted timestamp.
+- Blocking issues.
+- Warnings.
+- Review status.
+
+### Submission Details
+
+Display the complete submission:
+
+- Survey overview.
+- Uploaded documents.
+- Extracted fields.
+- Field mappings.
+- Validation results.
+- Premium analysis.
+- Exceptions.
+- Analyst explanations.
+- QA checklist.
+- Submission history.
+- Version history.
+- Audit history.
+
+### Evidence Viewer
+
+Create a professional document evidence viewer.
+
+Use three panels:
+
+**Left panel – Original document**
+
+For PDF:
+- Display original pages.
+- Page navigation.
+- Zoom controls.
+- Search if supported.
+- Highlight relevant extracted text when exact source positions are available.
+
+For Excel:
+- Worksheet tabs.
+- Rows and columns.
+- Relevant cell or row references when supported.
+
+For Word:
+- Paragraphs.
+- Tables.
+- Source paragraph or table-row references.
+
+**Middle panel – Extracted fields**
+
+Show:
+
+- Field name.
+- Extracted value.
+- Document source.
+- Page, paragraph, table row or worksheet row reference.
+- Verification status.
+
+**Right panel – Validation findings**
+
+Show:
+
+- Rule ID.
+- Rule name.
+- Severity.
+- Explanation.
+- Supporting evidence.
+- Analyst notes.
+- Reviewer verification status.
+
+Never fabricate exact highlighted text, cell coordinates, page numbers or source quotations.
+
+If exact highlighting is not technically supported, show the closest genuine source reference.
+
+Clearly identify the evidence precision supported by the extraction system.
+
+### Reviewer decision panel
+
+Provide three actions:
+
+**APPROVE**
+
+Requirements:
+- Required checks completed.
+- Evidence verified.
+- No unresolved blocking issues.
+- Analyst and Reviewer are different users.
+
+**REJECT**
+
+Require a rejection reason.
+
+Preserve the original submission and document.
+
+**REQUEST CORRECTION**
+
+Require reviewer comments explaining what needs to be corrected.
+
+Return the submission to the Analyst's My Corrections section.
+
+The Reviewer must not directly alter Analyst-submitted business values.
+
+All decisions must be recorded with reviewer identity and timestamp.
+
+## 8. Previous-Year vs Current-Year Comparison
+
+Create a dedicated comparison interface.
+
+Display previous-year and current-year values side by side.
+
+Compare:
+
+- Policy details.
+- Driver details.
+- Vehicle details.
+- Coverage.
+- Deductible.
+- Tier.
+- Discounts.
+- Premium.
+- Other available fields.
+
+Identify:
+
+- Changed fields.
+- Unchanged fields.
+- Missing historical values.
+- Missing current values.
+- Conflicting values.
+- Unmatched records.
+
+Use clear status labels and visual differences.
+
+Do not assume missing values are unchanged.
+
+### Premium comparison
+
+For each matched policy, calculate:
+
+Absolute difference:
+
+Current Premium − Previous Premium
+
+Percentage difference:
+
+((Current Premium − Previous Premium) / Previous Premium) × 100
+
+Handle missing and zero previous premiums safely.
+
+Show:
+
+- Previous premium.
+- Current premium.
+- Absolute difference.
+- Percentage difference.
+- Increase or decrease.
+- Data source.
+- Calculation status.
+
+## 9. Premium analysis requirements
+
+Keep the rating simulator separate from the validation engine.
+
+Preserve the existing synthetic rating calculator.
+
+Current simulator baseline:
+
+- Base premium: $1,000.
+- Young driver factor: 1.45.
+- Experienced driver factor: 0.90.
+- SUV factor: 1.15.
+- Higher limits factor: 1.20.
+- Home discount factor: 0.95.
+
+Only use factors that the existing simulator actually supports.
+
+Do not claim that vehicle year, deductible or tier changes caused premium movements unless the rating implementation actually uses those fields.
+
+For S02:
+
+- Seeded 2026 premium: $1,200.
+- Synthetic simulator result: $2,001.
+- Difference: +$801.
+- Percentage difference: +66.75%.
+
+Clearly label the simulator result as synthetic and simulated.
+
+Do not invent 2027 premium results for other scenarios.
+
+S04, S05 and S06 must remain blocked while their blocking issues are unresolved.
+
+Do not claim live BRM, Earnix or other rating-engine integration.
+
+Do not claim that a premium is acceptable based only on year-over-year comparison.
+
+If an approved rating plan or necessary rating evidence is unavailable, show Manual Verification Required.
+
+## 10. Scenario library and dynamic validation
+
+Preserve existing synthetic scenarios S01–S06.
+
+Use them as test cases, not as the only records the application can process.
+
+Create support for additional scenario tests:
+
+- S07 – Vehicle Changed.
+- S08 – Driver Changed.
+- S09 – Driver Information Mismatch.
+- S10 – Duplicate Policy.
+- S11 – Incorrect Vehicle Details.
+- S12 – Coverage Reduction.
+- S13 – Premium Decrease Anomaly.
+- S14 – Missing Previous-Year Document.
+- S15 – Incorrect Premium Calculation.
+
+Do not create fake customer names or invent missing personal details.
+
+Do not hardcode the application around 15 scenario buttons.
+
+The dynamic validation engine must process newly uploaded policies using configured rules.
+
+If no configured rule covers a detected issue, flag it for manual review rather than inventing a validation result.
+
+## 11. Complete survey lifecycle
+
+Implement the following workflow:
+
+DRAFT  
+→ PROCESSING  
+→ PENDING_REVIEW  
+→ APPROVED / REJECTED / CORRECTION_REQUESTED
+
+Correction workflow:
+
+CORRECTION_REQUESTED  
+→ New linked revision  
+→ RESUBMITTED  
+→ PENDING_REVIEW  
+→ Final Reviewer decision
+
+### Approved
+
+When Reviewer approves:
+
+1. Save the decision.
+2. Update status to APPROVED.
+3. Generate the final Survey Validation Report.
+4. Store the report against the survey packet.
+5. Show the approved status to the Analyst.
+6. Show the approved submission to the Reviewer.
+7. Allow Admin to monitor it.
+8. Move it to Approved Records.
+
+The report should contain:
+
+- Survey reference.
+- Document information.
+- Extracted fields.
+- Field mappings.
+- Validation results.
+- Premium comparison.
+- Exceptions.
+- Evidence references.
+- Analyst notes.
+- Reviewer decision.
+- Reviewer comments.
+- Rule versions.
+- Submission and decision timestamps.
+
+Approval does not update a live insurance premium or submit a filing to a regulator.
+
+### Rejected
+
+When Reviewer rejects:
+
+1. Require a rejection reason.
+2. Save reviewer identity and timestamp.
+3. Update status to REJECTED.
+4. Move the submission to Rejected Records.
+5. Preserve original documents and history.
+6. Show the rejection reason to the Analyst.
+
+Rejected submissions must be immutable.
+
+If another attempt is allowed, create a new linked revision rather than overwriting the rejected submission.
+
+### Correction requested
+
+When Reviewer requests correction:
+
+1. Require correction comments.
+2. Update status to CORRECTION_REQUESTED.
+3. Return it to the Analyst.
+4. Show it in My Corrections.
+5. Allow the Analyst to correct verified information or upload corrected source documents.
+6. Preserve original documents and prior submission versions.
+7. Rerun extraction, validation and QA as appropriate.
+8. Create a new linked revision.
+9. Submit it again for Reviewer verification.
+
+## 12. Database requirements
+
+Inspect existing models before creating new tables.
+
+Extend the existing SQLite database to support the workflow.
+
+Required logical entities:
+
+- users
+- roles
+- user_roles
+- survey_packets
+- documents
+- scenarios
+- extracted_fields
+- field_mappings
+- validation_rules
+- rule_versions
+- validation_results
+- exceptions
+- submissions
+- review_decisions
+- premium_history
+- scenario_comparisons
+- audit_events
+- generated_reports
+
+Use foreign keys and suitable indexes.
+
+Store document metadata and secure file references.
+
+Preserve document versions and submission history.
+
+Use database migrations or a safe schema-upgrade approach.
+
+Do not delete existing project data.
+
+## 13. Role-based access matrix
+
+| Capability | Admin | Analyst | Reviewer |
+|---|---|---|---|
+| View dashboard | Yes | Yes | Yes |
+| Manage users | Yes | No | No |
+| Manage permissions | Yes | No | No |
+| Manage authorized rules | Yes | No | No |
+| Upload survey | No | Yes | No |
+| Edit own draft | No | Yes | No |
+| Review extraction | Read-only | Yes | Verify |
+| View validation results | All records | Own records | Authorized records |
+| Submit for review | No | Yes | No |
+| Approve or reject | No | No | Yes |
+| Request correction | No | No | Yes |
+| View audit trail | All | Relevant own activity | Relevant review activity |
+| View all survey records | Yes | No | Authorized records |
+
+Enforce this matrix in backend APIs.
+
+Do not trust role values sent by the frontend.
+
+## 14. Professional UI design
+
+Use a modern enterprise insurance compliance design.
+
+Requirements:
+
+- Professional sidebar navigation.
+- Clean top navigation.
+- User profile and logout.
+- Consistent typography.
+- Proper spacing and alignment.
+- Professional cards and tables.
+- Search and filters.
+- Pagination.
+- Clear status indicators.
+- Charts for meaningful comparisons.
+- Responsive design.
+- Loading states.
+- Empty states.
+- Error states.
+- Success notifications.
+- Confirmation dialogs for important actions.
+
+Use Tailwind CSS and Lucide React only if compatible with the existing project.
+
+Use Recharts only if a chart library is needed and compatible.
+
+Avoid unnecessary dependencies.
+
+Do not create decorative-only buttons or nonfunctional pages.
+
+Every visible action must perform its advertised function.
+
+Do not use fake metrics or fake live status.
+
+Use realistic demo data only where explicitly labelled as synthetic.
+
+## 15. Dashboard visibility rules
+
+All three roles have separate dashboards.
+
+However, authorized users can view shared survey status and validation information according to their permissions.
+
+Analyst:
+- Own surveys.
+- Own validation results.
+- Own submissions.
+- Own corrections.
+- Own decisions and comments.
+
+Reviewer:
+- Authorized pending submissions.
+- Evidence and validation results.
+- Approved and rejected records they reviewed.
+- Review history.
+
+Admin:
+- All survey statuses.
+- Overall application statistics.
+- User activity.
+- Processing monitoring.
+- Approved and rejected records.
+- Audit history.
+
+Do not expose other Analysts' private drafts to other Analysts.
+
+## 16. Accuracy and implementation safeguards
+
+- Preserve existing deterministic validation.
+- Do not depend on an LLM for mandatory validation.
+- If an LLM is unavailable, the application must continue working.
+- AI-generated explanations must be grounded in extracted data and validation results.
+- Never allow an AI model to silently resolve a blocking exception.
+- Preserve original uploaded documents.
+- Clearly distinguish seeded historical data from uploaded historical data.
+- Do not invent customer names, ages, policy values or evidence.
+- Do not invent official Texas regulatory requirements.
+- Texas is the synthetic demo jurisdiction unless approved requirements are supplied.
+- Do not claim production regulatory compliance.
+- Do not claim live rating-engine integration.
+- Do not claim tamper-proof audit logs unless actually implemented.
+- Do not claim OCR support for scanned PDFs unless implemented and tested.
+- Clearly communicate unsupported file types and extraction limitations.
+
+## 17. Implementation phases
+
+Do not implement the entire application in one uncontrolled change.
+
+### Phase 1 – Authentication and public pages
+- Home page.
+- Login page.
+- Secure authentication.
+- Role-based navigation.
+- Backend authorization.
+
+### Phase 2 – Analyst workspace
+- Analyst dashboard.
+- Previous-year and current-year uploads.
+- Survey workspace.
+- Document processing.
+- Extraction review.
+- Field mapping.
+
+### Phase 3 – Validation and comparison
+- Existing validation rules.
+- Configurable rule structure.
+- Validation results.
+- Exception management.
+- Previous/current-year comparison.
+- Premium analysis.
+
+### Phase 4 – Reviewer workspace
+- Reviewer dashboard.
+- Pending reviews.
+- Submission details.
+- Evidence viewer.
+- Review checklist.
+- Approve, Reject and Request Correction.
+
+### Phase 5 – Complete workflow
+- Approved records.
+- Rejected records.
+- Correction workflow.
+- Linked revisions.
+- Version history.
+- Final report generation.
+
+### Phase 6 – Admin workspace
+- Admin dashboard.
+- User management.
+- Role management.
+- Rule Management.
+- All survey records.
+- Processing monitoring.
+- Audit Trail.
+
+### Phase 7 – UI polish and end-to-end testing
+- Responsive design.
+- Charts and comparison tables.
+- Error and loading states.
+- Complete end-to-end workflow.
+- Security and regression testing.
+
+## 18. Mandatory testing
+
+After every implementation phase, run:
+
+- Backend automated tests.
+- Ruff.
+- Frontend production build.
+- Existing regression tests.
+
+Add tests for:
+
+1. Login and logout.
+2. Role-based authorization.
+3. Analyst and Reviewer separation.
+4. Document uploads.
+5. PDF, DOCX and XLSX extraction.
+6. Previous-year/current-year matching.
+7. Missing historical information.
+8. Field mapping.
+9. Rule execution.
+10. Rule versioning.
+11. Validation results.
+12. Premium difference calculations.
+13. Blocking issue protection.
+14. Submission workflow.
+15. Approve and reject decisions.
+16. Correction requests.
+17. Linked revisions.
+18. Rejected submission immutability.
+19. Audit history.
+20. Final report generation.
+
+## 19. Expected final demonstration
+
+The final hackathon demo should follow this sequence:
+
+1. Open the public home page.
+2. Log in as Admin.
+3. Create one Analyst and one Reviewer account.
+4. Log in as Analyst.
+5. Upload previous-year and current-year survey documents.
+6. Extract and verify document information.
+7. Confirm field mappings.
+8. Run validation rules.
+9. View year-over-year changes.
+10. Investigate premium differences and exceptions.
+11. Complete QA.
+12. Submit the survey for review.
+13. Log in as a different Reviewer.
+14. Open the pending submission.
+15. Verify original documents and evidence.
+16. Check validation and premium analysis.
+17. Request correction.
+18. Return to Analyst and correct the verified issue.
+19. Resubmit the new revision.
+20. Log in as Reviewer again.
+21. Verify and approve.
+22. Generate and open the final validation report.
+23. Log in as Admin and inspect the final status and audit history.
+
+Also demonstrate a separate rejection example to prove that rejected records are preserved.
+
+## 20. Final instructions to Kilo Code
+
+First inspect the complete existing repository and report:
+
+- What is already implemented.
+- What is partially implemented.
+- What is missing.
+- Which existing files and APIs will be reused.
+- Which database changes are necessary.
+- The implementation plan.
+
+Then implement one phase at a time.
+
+Do not stop after generating a plan. Continue with implementation phase by phase, checking tests after each phase.
+
+Do not rewrite the entire application.
+
+Do not break existing S01–S06 behavior.
+
+Do not hardcode frontend metrics or duplicate backend business logic in React.
+
+Do not create nonfunctional placeholder screens.
+
+At the end, provide:
+
+- Implemented features.
+- Changed and added files.
+- Database changes.
+- API endpoints added or modified.
+- Test results.
+- Ruff results.
+- Frontend build results.
+- Remaining limitations.
+- Exact commands to run the application.
+
+**Primary objective: Deliver a working, professional, role-based insurance survey validation and approval application, not just a visually attractive dashboard.**
