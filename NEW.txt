@@ -2683,3 +2683,30 @@ At the end, provide:
 - Exact commands to run the application.
 
 **Primary objective: Deliver a working, professional, role-based insurance survey validation and approval application, not just a visually attractive dashboard.**
+
+
+
+
+
+### Additional Requirement – Persistent Document Storage and Extracted Data Management
+
+Implement persistent storage for all uploaded documents, extracted information, evidence references, validation results and workflow decisions.
+
+1. Store original PDF, DOCX and XLSX files in a dedicated secure file-storage directory. Do not store only temporary upload paths.
+2. Save document metadata in SQLite.
+3. Save every extracted field in the extracted_fields table.
+4. Save source evidence references, including document ID, page number, paragraph, table row, worksheet and cell reference wherever genuinely supported.
+5. Save field mappings and verification status.
+6. Keep previous-year and current-year extracted records separate.
+7. Save validation results, exceptions and rule versions for every validation run.
+8. Save Analyst notes and Reviewer comments.
+9. Save submission revisions and approval/rejection decisions.
+10. Save generated reports and their file references.
+11. Maintain audit history for uploads, edits, validation runs, submissions and decisions.
+12. Never overwrite original documents or historical extracted records.
+13. Use linked revisions when corrections are submitted.
+14. Reload saved information when users revisit a survey or log in again.
+15. Enforce backend authorization for all document and data retrieval.
+16. Implement safe file naming, file type and size validation, access controls and backup considerations.
+
+Inspect the existing database and reuse existing models where possible. Add only the necessary schema changes. Test that saved documents and extracted results remain available after application restart.
