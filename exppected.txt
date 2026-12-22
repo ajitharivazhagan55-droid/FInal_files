@@ -1,0 +1,541 @@
+# PREMIUM SURVEY AI VALIDATOR — COMPLETE ENTERPRISE APPLICATION BUILD PROMPT
+
+Act as a Senior Full-Stack Architect, Enterprise UI/UX Designer, Python Developer, React Developer, Database Architect and AI Engineer.
+
+I already have an existing Premium Survey AI Validator project.
+
+My goal is to transform it into a professional, fully functional, role-based insurance analytics platform for a hackathon demonstration.
+
+I have attached a dashboard reference image. Follow its visual direction, layout, navigation, charts, spacing and professional appearance. Do not use the screenshot as a static background. Recreate the design using actual React components and live application data.
+
+IMPORTANT: Inspect the existing project before changing anything. Preserve working backend logic, APIs, database records, validation rules, document extraction, rating simulator and tests. Do not restart or recreate the application.
+
+# 1. EXISTING TECHNOLOGY
+
+Reuse the current stack:
+
+Backend:
+- Python
+- Flask
+- Flask-SQLAlchemy
+- SQLite
+
+Frontend:
+- React 18
+- TypeScript
+- Vite
+- Existing frontend dependencies where possible
+
+Use SQLite as the persistent database for:
+- Users
+- Roles
+- Documents
+- Survey packets
+- Scenarios
+- Extracted data
+- Validation results
+- Premium comparison results
+- Exceptions
+- Reviewer decisions
+- Audit events
+
+Do not introduce another database unnecessarily.
+
+# 2. ROLE-BASED LOGIN SYSTEM — VERY IMPORTANT
+
+Implement three roles with separate permissions and user experiences.
+
+## A. ADMIN LOGIN
+
+Admin is the system administrator.
+
+Admin dashboard should show:
+
+- Total registered users
+- Active users
+- Analyst count
+- Reviewer count
+- Documents processed
+- Total survey packets
+- Validation statistics
+- System activity
+- Pending approvals
+- Recent audit events
+
+Admin features:
+
+- Create users
+- Edit users
+- Activate/deactivate users
+- Assign Analyst, Reviewer or Admin roles
+- Reset user passwords securely
+- View all survey packets
+- View all exceptions
+- View all audit events
+- Monitor application processing
+- Manage demo configuration
+
+Admin should not need to see raw database tables or technical implementation details during normal usage.
+
+## B. ANALYST LOGIN
+
+Analyst is responsible for survey processing and analysis.
+
+Analyst dashboard should show:
+
+- My uploaded survey documents
+- My survey packets
+- Scenarios identified
+- Successfully validated scenarios
+- Premium increases and decreases
+- Open exceptions
+- Processing status
+- Recent activity
+
+Analyst features:
+
+1. Upload PDF, DOCX and XLSX.
+2. Extract survey information.
+3. Review extracted fields.
+4. Verify field mappings.
+5. Run validation.
+6. View exceptions.
+7. Compare previous and current survey data where supported.
+8. View premium movements.
+9. View AI-assisted reason analysis.
+10. View evidence references.
+11. Submit completed work for reviewer approval.
+12. View reviewer feedback and requested corrections.
+
+Analyst must NOT be allowed to approve their own submission.
+
+## C. REVIEWER LOGIN
+
+Reviewer is responsible for reviewing the analyst's work and making decisions.
+
+Reviewer dashboard should show:
+
+- Pending review submissions
+- High-severity exceptions
+- Blocking validation failures
+- Premium anomaly cases
+- Completed reviews
+- Rejected submissions
+- Approval history
+
+Reviewer features:
+
+1. Open submitted survey packets.
+2. Review previous and current inputs.
+3. Review premium differences.
+4. Inspect calculation breakdown.
+5. Verify evidence references.
+6. Review validation results.
+7. Review unresolved exceptions.
+8. Add comments.
+9. Approve.
+10. Reject.
+11. Request corrections.
+12. View review history.
+
+Reviewer must not approve a submission containing unresolved blocking exceptions.
+
+Every decision must be recorded in the audit trail.
+
+# 3. AUTHENTICATION AND SECURITY
+
+Implement proper login functionality.
+
+Requirements:
+
+- Username/email and password login.
+- Secure password hashing using a suitable password-hashing library.
+- Session-based authentication or an appropriate existing authentication approach.
+- Backend role authorization.
+- Frontend route protection.
+- Logout.
+- Session expiration.
+- Login error handling.
+- Inactive users cannot log in.
+- Users cannot access another role's restricted pages by manually changing URLs.
+- Never store plaintext passwords.
+- Never expose password hashes or session secrets to the frontend.
+
+Create demo users for all three roles through a safe seed script.
+
+Keep demo credentials clearly documented for the hackathon, but never use hardcoded production credentials.
+
+# 4. DIFFERENT DASHBOARDS FOR EACH ROLE
+
+Do not show the same dashboard to every user.
+
+Admin should see system and user management.
+
+Analyst should see survey processing and analysis.
+
+Reviewer should see pending decisions and review quality.
+
+Each role should have its own navigation and permitted actions.
+
+Use the logged-in user's role to determine what appears in the UI.
+
+# 5. ANALYST APPLICATION SCREENS
+
+Create these screens:
+
+1. Analyst Dashboard
+2. Document Upload
+3. Survey Extraction
+4. Field Mapping Review
+5. Survey Comparison
+6. AI Reason Analysis
+7. Scenario Drill-down
+8. Exception Management
+9. Submit for Review
+10. My Submission History
+
+# 6. REVIEWER APPLICATION SCREENS
+
+Create these screens:
+
+1. Reviewer Dashboard
+2. Pending Reviews
+3. Submission Details
+4. Scenario Comparison
+5. Premium Analysis
+6. Evidence Verification
+7. Exception Review
+8. Approval Decision
+9. Review History
+
+# 7. ADMIN APPLICATION SCREENS
+
+Create these screens:
+
+1. Admin Dashboard
+2. User Management
+3. Role Management
+4. Survey Packet Overview
+5. Processing Statistics
+6. System Activity
+7. Audit Trail
+8. Demo Configuration
+
+# 8. PROFESSIONAL EXECUTIVE DASHBOARD
+
+Use the attached image as the design reference.
+
+Include:
+
+- Scenarios identified
+- Scenarios successfully rated
+- Premium increases
+- Premium decreases
+- Open exceptions
+- Pending approvals
+
+Include charts:
+
+- Previous vs current premium comparison
+- Scenario-wise premium movement
+- Exception severity distribution
+- Validation status distribution
+- Processing activity
+
+Include:
+
+- AI Reason Analysis summary
+- Exception Queue
+- Quality Assurance summary
+- Recent Activity
+- Reviewer Approval Status
+
+Every KPI and chart must be generated from actual database records.
+
+Do not hardcode the values shown in the reference screenshot.
+
+# 9. PREMIUM COMPARISON
+
+Allow authorized users to compare survey data.
+
+Show:
+
+- Previous premium
+- Current premium
+- Absolute difference
+- Percentage difference
+- Changed fields
+- Scenario matching status
+- Missing scenarios
+- New scenarios
+- Evidence references
+
+Preserve the existing seeded historical comparison functionality.
+
+Implement independent upload-to-upload comparison only after checking and extending the existing data model appropriately.
+
+Never present unavailable comparisons as completed.
+
+# 10. AI REASON ANALYSIS
+
+Explain premium movement using verified data.
+
+Display:
+
+- What changed?
+- Why did it change according to the current simulator?
+- Which factors contributed?
+- What is the calculation breakdown?
+- What source evidence supports the result?
+- Does the explanation have verified supporting evidence?
+
+Use deterministic backend calculations as the source of truth.
+
+AI can explain verified calculations but must not invent historical causes or rating factors.
+
+If an LLM is unavailable, use deterministic explanations.
+
+Clearly label simulated results and synthetic data.
+
+# 11. QUALITY ASSURANCE
+
+Implement checks for:
+
+- Missing required inputs
+- Ambiguous limits
+- Conflicting instructions
+- Vehicle year validation
+- Tier inconsistency
+- Missing discount
+- Mapping verification
+- Calculation reconciliation
+- Premium anomaly detection
+- Evidence grounding
+- Approval readiness
+
+Display severity, status, explanation, evidence and recommended action.
+
+Do not use fake accuracy percentages.
+
+# 12. SCENARIO BUSINESS RULES
+
+Preserve the six existing scenarios:
+
+S01: Clean baseline.
+
+S02: Young driver, SUV and higher limits. Investigate unusual premium movement.
+
+S03: Missing expected discount. Nonblocking exception.
+
+S04: Tier inconsistency. Blocking exception.
+
+S05: Missing deductible. Blocking exception.
+
+S06: Conflicting limits. Blocking exception.
+
+Do not bypass the existing validation rules.
+
+# 13. WHAT USERS SHOULD AND SHOULD NOT SEE
+
+This is extremely important.
+
+Design the application for business users, not developers.
+
+Users should see:
+
+- Clear business outcomes
+- Premium changes
+- Reasons for changes
+- Validation results
+- Exception descriptions
+- Recommended actions
+- Evidence references
+- Approval status
+- Reviewer comments
+- Processing status
+
+Do not expose unnecessary technical implementation details in the normal user interface.
+
+Hide from ordinary users:
+
+- Raw SQL queries
+- Database table structures
+- Internal API payloads
+- Python stack traces
+- Debug logs
+- Environment variables
+- API keys and secrets
+- Internal model prompts
+- Raw LLM responses
+- Internal server paths
+- Technical exception traces
+- Unnecessary database IDs
+- Backend implementation details
+
+Show useful evidence, not internal debugging information.
+
+Provide friendly error messages instead of technical stack traces.
+
+Keep technical diagnostics restricted to authorized administrators or development mode.
+
+# 14. WORKFLOW — END-TO-END
+
+Implement this actual application workflow:
+
+1. Admin creates Analyst and Reviewer accounts.
+2. Analyst logs in.
+3. Analyst uploads survey documents.
+4. Backend extracts information.
+5. Analyst reviews extracted information and mappings.
+6. Analyst runs validation.
+7. Application generates exceptions.
+8. Application runs the permitted rating simulation.
+9. Analyst views premium comparison and reason analysis.
+10. Analyst resolves exceptions where possible.
+11. Analyst submits the survey packet for review.
+12. Reviewer logs in.
+13. Reviewer sees the pending submission.
+14. Reviewer checks scenarios, calculations, evidence and exceptions.
+15. Reviewer approves, rejects or requests corrections.
+16. Analyst can see the review outcome.
+17. Every important action is recorded in SQLite audit history.
+
+Implement real backend status transitions. Do not create a frontend-only fake workflow.
+
+# 15. OUTCOME AND BUSINESS VALUE
+
+The application must communicate the following outcomes clearly.
+
+**For Analysts:**
+- Faster document review
+- Automatic field extraction
+- Early identification of data issues
+- Premium movement visibility
+- Evidence-backed explanations
+- Clear correction requirements
+
+**For Reviewers:**
+- One consolidated review workspace
+- Exception prioritization
+- Calculation verification
+- Source evidence verification
+- Controlled approval decisions
+
+**For Administrators:**
+- User access management
+- Workflow visibility
+- Processing monitoring
+- Audit traceability
+
+Do not claim measured productivity improvements without actual measurements.
+
+# 16. UI/UX AND ANIMATIONS
+
+Build an enterprise-quality interface.
+
+Use:
+- Dark navy sidebar
+- White/light-gray main workspace
+- Professional blue primary actions
+- Green success indicators
+- Red blocking errors
+- Orange warnings
+- Purple AI analysis indicators
+- Consistent typography
+- Responsive tables
+- Professional charts
+- Clean modals
+- Search and filters
+
+Add subtle interactions:
+
+- Sidebar transitions
+- Smooth page navigation
+- KPI number animation
+- Chart transitions
+- Loading skeletons
+- Upload progress
+- Table hover states
+- Toast notifications
+- Expandable scenario details
+- Confirmation dialogs
+
+Do not use GIFs as substitutes for actual application components. Use real CSS animations and React interactions.
+
+# 17. TESTING
+
+Test:
+
+- Admin login
+- Analyst login
+- Reviewer login
+- Invalid credentials
+- Role-based page restrictions
+- API authorization
+- Document upload
+- Extraction
+- Validation
+- Scenario comparison
+- Premium calculations
+- Exception handling
+- Submission workflow
+- Approval restrictions
+- Audit events
+
+Run:
+
+python -m pytest -q
+
+ruff check app tests seed_data.py
+
+cd frontend
+npm run build
+
+Fix failures caused by your changes.
+
+# 18. IMPLEMENTATION ORDER
+
+Work incrementally:
+
+Phase 1: Inspect existing project and provide assessment.
+
+Phase 2: Improve the shared UI design and navigation.
+
+Phase 3: Implement SQLite-backed login and role permissions.
+
+Phase 4: Build Admin dashboard and user management.
+
+Phase 5: Build Analyst dashboard and workflow.
+
+Phase 6: Build Reviewer dashboard and approval workflow.
+
+Phase 7: Implement comparison and reason analysis improvements.
+
+Phase 8: Implement quality assurance and evidence views.
+
+Phase 9: Add animations and responsive design.
+
+Phase 10: Test everything and provide run instructions.
+
+After each phase, verify existing features.
+
+# FINAL ACCEPTANCE CRITERIA
+
+I should be able to demonstrate the application live:
+
+1. Log in as Admin and create users.
+2. Log in as Analyst and upload a survey.
+3. Process and validate the survey.
+4. Show premium comparison and AI reason analysis.
+5. Submit it for review.
+6. Log in as Reviewer.
+7. Review the evidence and exceptions.
+8. Approve, reject or request corrections according to the rules.
+9. Return to Analyst and show the final decision.
+10. Return to Admin and show audit history.
+
+The final product must be a working, professional, role-based Premium Survey AI Validator.
+
+Do not fake functionality, bypass permissions, hardcode dashboard statistics, or claim production rating-engine integration.
+
+START BY INSPECTING THE EXISTING CODEBASE. DO NOT REWRITE THE PROJECT FROM SCRATCH.
